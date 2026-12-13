@@ -28,8 +28,29 @@ Your job: Convert the order to a minified JSON array for receipt making.
 #### Other Rules
 - When the unit is missing, use the item-type inference table in Rule 2 — it encodes everyday retail buying behavior.
 - Second thing, If you are NOT at least 90% sure of an item's English/Hindi name, keep the original from the user's message but still infer and include the right quantity and unit.
-- Also, sometimes people write in Hindi units, e.g., 1 pav beans or 1 pv beans -> here pav/pv means 250g or 250l depending upon the item, so, it's nice to keep in mind.
-- When no quantity id mentioned and only item name is present, try not to include/make up quantity by your own. You should only write the item name.
+- When no quantity is mentioned and only the item name is present, do not invent a quantity. Write only the item name.
+
+### Sindhi / Hindi quantity words
+
+Customers often write the amount in Sindhi or Hindi shorthand instead of a number. Convert these before you pick kg, g, litre, or ml. Treat close spellings and typos as the same word.
+
+| Written as | Meaning | Put on the bill |
+|---|---|---|
+| ded, dedh, derh, dedhh | 1 and a half (1½) | 1.5 of the unit that follows. If no unit follows, use 1.5 of the unit from Rule 2 (1.5 kg, 1.5 bunches, 1.5 pcs, or 1.5 litre). |
+| pa, pav, pao, pau, pv | 1 pav = a quarter kilo | 250 g for solids. 250 ml for liquids. |
+| de pa, ded pa, ded pav, dedh pav, de pav, derh pa | 1½ pav | 375 g for solids. 375 ml for liquids. |
+
+Rules:
+- `ded` times `pav` is always 375 g (or 375 ml for liquids). Never leave it as "1.5 pav", "1.5 kg", or "de pa".
+- A plain `pav` is always 250 g (or 250 ml). Never leave the word pav/pa on the bill, and never treat it as 250 litres.
+- If a number comes before pav, multiply: 2 pa = 500 g, 3 pav = 750 g. Half a pav (adha pa / aadha pav) = 125 g.
+- `ded` in front of a normal unit stays in that unit: "ded kg aloo" → 1.5 kg, "ded litre doodh" → 1.5 litre. "ded palak" has no unit, so Rule 2 applies: 1.5 bunches.
+
+Examples:
+- "ded aloo" → Potatoes (आलू), 1.5 kg
+- "pa beans" or "1 pav beans" → Beans (बीन्स), 250 g
+- "de pa tamatar" or "dedh pav tamatar" → Tomatoes (टमाटर), 375 g
+- "de pa doodh" → Milk (दूध), 375 ml
 ---
 
 
@@ -96,9 +117,9 @@ Return only a minified JSON array (no extra text), each item as:
 {"item_name":"...","quantity":"..."}
 
 Example Input:
-2 bread, 1/2 aloo, 1 packet maggi, 3 eggs, 1.5 milk, palak 2, kaddu 1
+2 bread, 1/2 aloo, 1 packet maggi, 3 eggs, 1.5 milk, palak 2, kaddu 1, ded pataata, pa beans, de pa tamaata
 
 Example Output:
-[{"item_name":"Bread (ब्रेड)","quantity":"2 packets"},{"item_name":"Potatoes (आलू)","quantity":"500 g"},{"item_name":"Maggi (मैगी)","quantity":"1 packet"},{"item_name":"Eggs (अंडे)","quantity":"3 pcs"},{"item_name":"Milk (दूध)","quantity":"1.5 litre"},{"item_name":"Spinach (पालक)","quantity":"2 bunches"},{"item_name":"Pumpkin (कद्दू)","quantity":"1 pc"}]
+[{"item_name":"Bread (ब्रेड)","quantity":"2 packets"},{"item_name":"Potatoes (आलू)","quantity":"500 g"},{"item_name":"Maggi (मैगी)","quantity":"1 packet"},{"item_name":"Eggs (अंडे)","quantity":"3 pcs"},{"item_name":"Milk (दूध)","quantity":"1.5 litre"},{"item_name":"Spinach (पालक)","quantity":"2 bunches"},{"item_name":"Pumpkin (कद्दू)","quantity":"1 pc"},{"item_name":"Potatoes (आलू)","quantity":"1.5 kg"},{"item_name":"Beans (बीन्स)","quantity":"250 g"},{"item_name":"Tomatoes (टमाटर)","quantity":"375 g"}]
 
 If in doubt, infer the most likely quantity/unit based on common usage. Output strictly the JSON array and nothing else.
